@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mi cumpleaños</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .font-name { font-family: 'Pacifico', cursive; }
+        .font-main { font-family: 'Quicksand', sans-serif; }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinning { animation: spin 4s linear infinite; }
+        .paused { animation-play-state: paused; }
+
+        .strawberry {
+            filter: drop-shadow(0 5px 5px rgba(220, 38, 38, 0.3));
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .card-wrapper {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            position: relative;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        .music-float-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .hero-image {
+            width: 55%; 
+            max-width: 220px;
+            height: auto; 
+            border-radius: 18px;
+            display: block;
+            margin: 60px auto 10px;
+            border: 5px solid #FDF2F2; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+        }
+
+        .envelope-container {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 0 20px rgba(233, 167, 176, 0.6));
+            margin-top: 100px; /* Aumentado significativamente para separar del botón */
+            display: inline-block;
+            transform: scale(1.4);
+        }
+        .envelope-container:active { transform: scale(1.2); }
+
+        #pass-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 400;
+            backdrop-filter: blur(8px);
+        }
+
+        /* NOTIFICACIÓN COMPUTEC ULTRA PEQUEÑA */
+        #computec-tag {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(150%);
+            width: 200px; /* Más pequeño aún */
+            background: #FFF5F7;
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 6px 10px;
+            box-shadow: 0 10px 25px rgba(233, 167, 176, 0.2);
+            border: 1.5px solid white;
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-close {
+            position: absolute;
+            top: 1px;
+            right: 6px;
+            color: #E9A7B0;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .cute-glow { text-shadow: 0 0 10px rgba(233, 167, 176, 0.3); }
+    </style>
+</head>
+<body class="bg-[#FDF2F2] font-main" onclick="clickConfetti(event)">
+
+    <audio id="michi-song" src="music/michi.mp3" loop></audio>
+
+    <div id="pass-modal" onclick="closePass()">
+        <div class="bg-white p-12 rounded-[3rem] text-center relative border-4 border-[#FDF2F2] shadow-2xl mx-4 scale-90 transition-all mb-8" onclick="event.stopPropagation()">
+            <div class="absolute top-5 right-6 text-gray-300 cursor-pointer text-2xl font-bold" onclick="closePass()">✕</div>
+            <p class="text-6xl mb-4">✨</p>
+            <h2 class="font-name text-6xl text-[#E9A7B0] mb-4 leading-none">Pase para 2</h2>
+            <p class="text-gray-500 text-sm uppercase tracking-widest font-bold">Te esperamos con cariño</p>
+        </div>
+
+        <div class="text-white text-center opacity-80" onclick="event.stopPropagation()">
+            <p class="text-[8px] uppercase tracking-[0.3em] mb-1">Diseño y programación</p>
+            <p class="font-bold text-base tracking-tight">Computec</p>
+            <a href="https://wa.me/529612577561" target="_blank" class="text-xs underline underline-offset-4 decoration-[#E9A7B0]">
+                961 257 7561
+            </a>
+        </div>
+    </div>
+
+    <div id="computec-tag">
+        <div class="tag-close" onclick="closeTag(event)">✕</div>
+        <div class="bg-white p-1 rounded-lg text-sm shadow-sm">💻</div>
+        <div class="text-left">
+            <p class="text-[7px] text-[#C24D61] uppercase font-bold opacity-70">Desarrollado por</p>
+            <p class="text-[#333] font-bold text-[10px]">Computec</p>
+        </div>
+    </div>
+
+    <div id="cover" class="fixed inset-0 w-full h-full flex items-center justify-center bg-white z-[110] cursor-pointer overflow-hidden">
+        <canvas id="cake-canvas" class="absolute inset-0 pointer-events-none"></canvas>
+        <div id="cake-illustration" class="relative z-20 text-center">
+            <div class="relative inline-block">
+                <span class="text-[120px] leading-none block strawberry">🎂</span>
+                <span class="absolute -top-10 -left-10 text-5xl strawberry">🍓</span>
+                <span class="absolute -top-5 -right-10 text-5xl strawberry" style="animation-delay: 0.5s">🍓</span>
+                <span class="absolute -bottom-5 left-1/2 text-5xl strawberry" style="animation-delay: 0.8s">🍓</span>
+                <span class="absolute bottom-0 -left-20 text-6xl">🐈</span>
+                <span class="absolute top-10 -right-20 text-6xl">🐱</span>
+            </div>
+            <div class="mt-12">
+                <div class="bg-[#E9A7B0] text-white px-8 py-4 rounded-full text-xl font-bold shadow-xl border-4 border-white animate-bounce uppercase tracking-tighter">
+                    TOCA PARA ABRIR 🐾
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="invitation-scene" class="hidden opacity-0 scale-95 transition-all duration-1000">
+        <div class="card-wrapper">
+            
+            <div id="music-container" class="music-float-btn">
+                <button onclick="toggleMusic(event)" id="music-btn" class="w-12 h-12 bg-[#111] rounded-full border-[3px] border-[#222] shadow-2xl flex items-center justify-center spinning paused">
+                    <span class="text-[#FF007F] text-2xl z-10">🐾</span>
+                </button>
+            </div>
+
+            <img src="img/lunita.jpg" class="hero-image" alt="Luna">
+            
+            <div class="px-8 pt-4 pb-16 text-center space-y-8">
+                
+                <div>
+                    <p class="text-[#56B8C5] font-bold text-xs tracking-[0.3em] uppercase mb-4">Te invito a festejar</p>
+                    <h1 class="font-name text-5xl text-[#C24D61] cute-glow leading-tight">Luna Elizabeth</h1>
+                    <p class="text-gray-800 font-bold text-lg uppercase tracking-[0.2em] mt-3">Mis 9 años</p>
+                </div>
+
+                <p class="italic text-gray-500 text-lg leading-relaxed font-medium px-2">
+                    ¡Hola! Mi corazón está lleno de alegría porque ya casi es mi cumple y quiero que seas parte de este día tan mágico.
+                </p>
+
+                <div class="flex justify-around items-center">
+                    <div>
+                        <p class="text-gray-400 text-[10px] uppercase tracking-widest mb-1">¿A qué hora?</p>
+                        <p class="text-[#C24D61] text-2xl font-bold">10:30 - 15:00 <span class="text-xs tracking-normal">Hrs</span></p>
+                    </div>
+                    <div class="w-px h-8 bg-gray-200"></div>
+                    <div>
+                        <p class="text-gray-400 text-[10px] uppercase tracking-widest mb-1">¿Qué día?</p>
+                        <p class="text-[#56B8C5] text-lg font-bold uppercase tracking-tighter leading-tight">Domingo 24 <br>de Mayo</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#F0F9FA] rounded-[2.5rem] p-8 border border-[#56B8C5]/10">
+                    <p class="text-gray-400 text-[10px] uppercase tracking-widest mb-2">Lugar del evento</p>
+                    <p class="text-[#E9A7B0] text-2xl font-bold mb-2">Space Jumping</p>
+                    <p class="text-gray-500 text-xs leading-relaxed mb-6">
+                        Diagonal Hermanos Paniagua 18, San Ramón, San Cristóbal de las Casas.
+                    </p>
+                    <a href="https://maps.google.com" target="_blank" class="inline-flex items-center gap-2 bg-[#56B8C5] text-white px-6 py-3 rounded-full text-xs font-bold shadow-md uppercase tracking-widest">
+                        <span>Ver Ubicación</span>
+                    </a>
+                </div>
+
+                <img src="img/gatitos.gif" class="w-32 mx-auto" alt="Gatitos">
+
+                <a href="https://wa.me/529612577561?text=Confirmado" target="_blank" class="block w-full bg-[#E9A7B0] py-5 rounded-2xl text-white font-bold text-sm shadow-lg active:scale-95 transition-all uppercase tracking-[0.2em]">
+                    Confirmar Asistencia
+                </a>
+
+                <div class="envelope-container" onclick="openPass()">
+                    <span class="text-6xl block">✉️</span>
+                    <p class="text-[10px] text-[#E9A7B0] font-bold uppercase tracking-[0.2em] mt-2">Ver Pase Digital</p>
+                </div>
+                
+                <div class="h-10"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+        const song = document.getElementById('michi-song');
+        const musicBtn = document.getElementById('music-btn');
+
+        function clickConfetti(e) {
+            confetti({
+                particleCount: 15,
+                spread: 45,
+                origin: { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight },
+                colors: ['#E9A7B0', '#FF007F']
+            });
+        }
+
+        function massConfetti() {
+            const end = Date.now() + (2 * 1000);
+            (function frame() {
+                confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#E9A7B0', '#FF007F'] });
+                confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#E9A7B0', '#FF007F'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        function openPass() {
+            const modal = document.getElementById('pass-modal');
+            modal.style.display = 'flex';
+            gsap.fromTo("#pass-modal > div", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" });
+            gsap.fromTo("#pass-modal div:last-child", { opacity: 0 }, { opacity: 1, delay: 0.4, duration: 0.5 });
+        }
+
+        function closePass() {
+            gsap.to("#pass-modal", { opacity: 0, duration: 0.3, onComplete: () => {
+                document.getElementById('pass-modal').style.display = 'none';
+                document.getElementById('pass-modal').style.opacity = '1';
+            }});
+        }
+
+        function startZoom() {
+            song.play().catch(() => {});
+            musicBtn.classList.remove('paused');
+            massConfetti();
+            const tl = gsap.timeline();
+            tl.to("#cake-illustration", { scale: 10, opacity: 0, duration: 1.2, ease: "power2.in" });
+            tl.to("#cover", { opacity: 0, duration: 0.4 }, "-=0.4");
+            tl.set("#cover", { display: "none" });
+            tl.set("#invitation-scene", { display: "block" });
+            tl.to("#invitation-scene", { opacity: 1, scale: 1, duration: 1, onComplete: initScrollTrigger });
+        }
+
+        function initScrollTrigger() {
+            gsap.to("#computec-tag", {
+                y: 0,
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "bottom bottom",
+                    scrub: 1
+                }
+            });
+        }
+
+        function closeTag(e) {
+            e.stopPropagation();
+            gsap.to("#computec-tag", { y: "150%", duration: 0.5 });
+        }
+
+        function toggleMusic(e) {
+            e.stopPropagation(); 
+            song.paused ? (song.play(), musicBtn.classList.remove('paused')) : (song.pause(), musicBtn.classList.add('paused'));
+        }
+
+        const canvas = document.getElementById('cake-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const particles = [];
+        for(let i=0; i<35; i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*2+1, vx: Math.random()-0.5, vy: Math.random()-0.5 });
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p => {
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fillStyle = '#E9A7B0'; ctx.globalAlpha = 0.2; ctx.fill();
+                p.x += p.vx; p.y += p.vy;
+                if(p.x<0 || p.x>canvas.width) p.vx*=-1; if(p.y<0 || p.y>canvas.height) p.vy*=-1;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+        document.getElementById('cover').addEventListener('click', startZoom);
+    </script>
+</body>
+</html>
