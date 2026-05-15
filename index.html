@@ -46,13 +46,14 @@
             z-index: 100;
         }
 
+        /* AJUSTE IMAGEN 1: Se redujo el margen superior de 60px a 20px para quitar el gran espacio */
         .hero-image {
             width: 55%; 
             max-width: 220px;
             height: auto; 
             border-radius: 18px;
             display: block;
-            margin: 60px auto 10px;
+            margin: 20px auto 10px; 
             border: 5px solid #FDF2F2; 
             box-shadow: 0 8px 25px rgba(0,0,0,0.06);
         }
@@ -61,7 +62,7 @@
             cursor: pointer;
             transition: transform 0.3s ease;
             filter: drop-shadow(0 0 20px rgba(233, 167, 176, 0.6));
-            margin-top: 100px; /* Aumentado significativamente para separar del botón */
+            margin-top: 40px; 
             display: inline-block;
             transform: scale(1.4);
         }
@@ -79,13 +80,12 @@
             backdrop-filter: blur(8px);
         }
 
-        /* NOTIFICACIÓN COMPUTEC ULTRA PEQUEÑA */
         #computec-tag {
             position: fixed;
             bottom: 20px;
             left: 50%;
             transform: translateX(-50%) translateY(150%);
-            width: 200px; /* Más pequeño aún */
+            width: 200px;
             background: #FFF5F7;
             backdrop-filter: blur(10px);
             border-radius: 10px;
@@ -115,11 +115,11 @@
     <audio id="michi-song" src="music/michi.mp3" loop></audio>
 
     <div id="pass-modal" onclick="closePass()">
-        <div class="bg-white p-12 rounded-[3rem] text-center relative border-4 border-[#FDF2F2] shadow-2xl mx-4 scale-90 transition-all mb-8" onclick="event.stopPropagation()">
+        <div class="bg-white p-10 rounded-[3rem] text-center relative border-4 border-[#FDF2F2] shadow-2xl mx-4 scale-90 transition-all mb-4" onclick="event.stopPropagation()">
             <div class="absolute top-5 right-6 text-gray-300 cursor-pointer text-2xl font-bold" onclick="closePass()">✕</div>
-            <p class="text-6xl mb-4">✨</p>
-            <h2 class="font-name text-6xl text-[#E9A7B0] mb-4 leading-none">Pase para 2</h2>
-            <p class="text-gray-500 text-sm uppercase tracking-widest font-bold">Te esperamos con cariño</p>
+            <p class="text-6xl mb-2">✨</p>
+            <h2 class="font-name text-6xl text-[#E9A7B0] mb-6 leading-none">Pase para 2</h2>
+            <p class="text-gray-500 text-sm uppercase tracking-widest font-bold mt-4">Te esperamos con cariño</p>
         </div>
 
         <div class="text-white text-center opacity-80" onclick="event.stopPropagation()">
@@ -200,12 +200,12 @@
                     <p class="text-gray-500 text-xs leading-relaxed mb-6">
                         Diagonal Hermanos Paniagua 18, San Ramón, San Cristóbal de las Casas.
                     </p>
-                    <a href="https://maps.google.com" target="_blank" class="inline-flex items-center gap-2 bg-[#56B8C5] text-white px-6 py-3 rounded-full text-xs font-bold shadow-md uppercase tracking-widest">
+                    <a href="https://maps.app.goo.gl/7tqN5j8sUQv5GYf3A" target="_blank" class="inline-flex items-center gap-2 bg-[#56B8C5] text-white px-6 py-3 rounded-full text-xs font-bold shadow-md uppercase tracking-widest">
                         <span>Ver Ubicación</span>
                     </a>
                 </div>
 
-                <img src="img/gatitos.gif" class="w-32 mx-auto" alt="Gatitos">
+                <img src="img/gatitos.gif" class="w-56 mx-auto" alt="Gatitos">
 
                 <a href="https://wa.me/529612577561?text=Confirmado" target="_blank" class="block w-full bg-[#E9A7B0] py-5 rounded-2xl text-white font-bold text-sm shadow-lg active:scale-95 transition-all uppercase tracking-[0.2em]">
                     Confirmar Asistencia
